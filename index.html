@@ -107,7 +107,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
 #gunwrap.recoil-big{animation:rc2 .24s ease-out}
 #gunwrap.reloading{animation:rl .9s ease-in-out}
 #gunwrap.swap{animation:sw .4s ease-in-out}
-#game.ducked #gunwrap{transform:translate(20px,70%) rotate(18deg)}
+#game.ducked #gunwrap,#game.behind #gunwrap{transform:translate(20px,70%) rotate(18deg)}
 @keyframes rc{0%{transform:translate(0,0)}35%{transform:translate(12px,18px) rotate(1.5deg)}100%{transform:translate(0,0)}}
 @keyframes rc2{0%{transform:translate(0,0)}30%{transform:translate(26px,40px) rotate(5deg)}100%{transform:translate(0,0)}}
 @keyframes rl{0%,100%{transform:translate(0,0)}40%,70%{transform:translate(30px,140px) rotate(14deg)}}
@@ -118,26 +118,22 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
 .mflash{opacity:0}
 .firing .mflash{opacity:1}
 #wall{position:absolute;left:0;right:0;bottom:0;height:58%;pointer-events:none;transform:translateY(105%);transition:transform .22s ease-out;
-  background:
-   linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 6%),
-   repeating-linear-gradient(0deg,transparent 0 58px,rgba(0,0,0,.35) 58px 61px),
-   repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.3) 118px 121px),
-   radial-gradient(circle at 20% 30%,rgba(255,255,255,.06),transparent 40%),
-   linear-gradient(180deg,#8d8a84,#6f6c66 50%,#55524d);
-  border-top:6px solid #a9a59e;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+  background:#7d7a74;opacity:.93;border-top:6px solid #a9a59e}
 #game.ducked #wall{transform:none}
+#behindTag{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30%);transform:translateX(-50%);font-size:22px;font-weight:900;background:rgba(90,85,78,.9);border:2px solid #c9c5bd;border-radius:14px;padding:8px 16px;display:none;pointer-events:none;white-space:nowrap}
+#game.behind #behindTag{display:block}
 #wall span{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:18px;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;white-space:nowrap}
 
 .hud{position:absolute;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}
 .hud *{pointer-events:auto}
 .top{display:flex;align-items:flex-start;gap:6px}
-.wbox{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 10px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.wbox{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.68);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 10px;}
 .wbox svg{width:62px;height:30px}
 .wname{font-size:14px;color:#e8c890;line-height:1}
 .ammo{font-size:24px;font-weight:900;direction:ltr;line-height:1.05}
 .ammo small{font-size:15px;color:#e8c890;font-weight:700}
 .ammo.low{color:#ff7b7b}
-.hpbox{flex:1;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 10px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.hpbox{flex:1;background:rgba(0,0,0,.68);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 10px;}
 .hpl{display:flex;justify-content:space-between;font-size:13px;color:#f0e2c8;margin-bottom:4px}
 .hpbar{height:12px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
 .hpbar div{height:100%;width:100%;background:linear-gradient(90deg,#22d35a,#9cff5a);transition:width .25s}
@@ -174,7 +170,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
 .ctl.r{right:12px;bottom:calc(env(safe-area-inset-bottom) + 28vh);transform-origin:100% 100%}
 .lefty .ctl.l{left:auto;right:12px;transform-origin:100% 100%}
 .lefty .ctl.r{right:auto;left:12px;transform-origin:0 100%}
-.rb{width:74px;height:74px;border-radius:50%;font-size:14px;font-weight:900;background:rgba(20,16,10,.55);border:3px solid rgba(255,255,255,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.15;text-shadow:0 1px 3px #000;touch-action:none}
+.rb{width:74px;height:74px;border-radius:50%;font-size:14px;font-weight:900;background:rgba(20,16,10,.55);border:3px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.15;text-shadow:0 1px 3px #000;touch-action:none}
 .rb span{font-size:22px}
 .rb:active,.rb.held{background:rgba(255,170,60,.35)}
 .rb.fire{width:104px;height:104px;font-size:24px;border-color:#ff5a3b;background:rgba(255,60,30,.38);box-shadow:0 0 20px rgba(255,80,40,.5)}
@@ -195,7 +191,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
 #ask .row button{font-size:17px;font-weight:900;padding:14px 6px;border-radius:14px}
 #ask .bar{height:4px;background:#ffb43a;border-radius:2px;transform-origin:right;animation:askbar 8s linear forwards}
 @keyframes askbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-#dead{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(60,0,0,.6);backdrop-filter:grayscale(1);-webkit-backdrop-filter:grayscale(1);text-align:center;z-index:5}
+#dead{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(60,0,0,.6);text-align:center;z-index:5}
 #dead.on{display:flex}
 #dead h2{font-size:40px;font-weight:900}
 #dead p{font-size:20px}
@@ -327,7 +323,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
   <div class="wrap">
     <h1>ليزر البيت</h1>
     <div class="sub">حرب بكاميرا الجوال مع خويك 🔫</div>
-    <div class="hint" id="verLine" style="margin-top:-6px;font-size:12px;opacity:.8">نسخة 3 · لازم أنت وخويك تكونون على نفس النسخة</div>
+    <div class="hint" id="verLine" style="margin-top:-6px;font-size:12px;opacity:.8">نسخة 4 · لازم أنت وخويك تكونون على نفس النسخة</div>
     <button class="btn green" id="bUpdate" style="display:none">⬇️ فيه نسخة جديدة، اضغط عشان تحدّث</button>
     <div class="card">
       <label class="lb">اسمك في اللعبة</label>
@@ -384,6 +380,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
 <g class="gun" id="g_shotgun" transform="translate(227 309) scale(0.64) rotate(32) translate(-323 -160)"><use href="#art_shotgun"/><g class="mflash"><circle cx="0" cy="112" r="70" fill="url(#flash)"/><path d="M0,112 L-120,104 L-48,112 L-120,122 L0,116 L-72,138 L4,114 L-72,88 Z" fill="#ffe27a" opacity=".9"/></g><circle id="mz_shotgun" cx="0" cy="112" r="2" fill="none"/></g></svg>
   </div>
   <div id="wall"><span>🧱 أنت ورا الجدار</span></div>
+  <div id="behindTag">🧱 أنت ورا الجدار، ما ينطلق عليك</div>
 
   <div id="xhair"><div class="r"></div><div class="c"></div><i></i><i></i><i></i><i></i></div>
   <div id="hitmk"></div>
@@ -459,7 +456,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
     <li>واحد يضغط <b>سوّ غرفة</b> ويعطي خويه الرقم، والثاني يكتبه ويضغط <b>ادخل</b>. لازم الاثنين فاتحين نفس الرابط وعندهم نت.</li>
     <li>وافق على الكاميرا والحركة لما يسألك الجوال.</li>
     <li>وجّه الدائرة على خويك واضغط <b>أطلق</b>. إذا صارت حمرا الطلقة تنحسب. وإذا كانت على راسه تصير <b>ضربة راس</b> وتنقص أكثر 🎯</li>
-    <li><b>دنّق</b> يطلّع جدار قدامك، وأي طلقة تجيك وأنت وراه تنصد. بس ما تقدر تطلق وأنت مدنّق، والجدار له طاقة تخلص وترجع تتعبى.</li>
+    <li><b>الجدران:</b> فيه جدران طوب ثابتة بأماكن بالغرفة. وجّه الجوال على الجدار وتصير وراه، وأي طلقة تجيك تنصد، وخويك يشوف جدار فوقك. ما تقدر تطلق وأنت وراه، والجدار له طاقة 6 ثواني وترجع تتعبى. (إذا جوالك ما فيه حساس حركة يطلع لك زر <b>دنّق</b> بداله)</li>
     <li>دوّر بالكاميرا في البيت: بتلقى على الأرض <b>رشاش</b> و<b>شوزن</b> و<b>ذخيرة</b> و<b>إسعاف</b>. وجّه الدائرة عليه ثانية أو اضغط عليه. الإسعاف والذخيرة يسألك: تستخدمه الحين أو تخليه معك، واللي معك يطلع زره فوق مع العدد.</li>
     <li>لما تضرب أحد يطلع رقم الضرر، والأصفر يعني ضربة راس. وتقدر تشغّل <b>ذخيرة لانهائية</b> من الإعدادات ← التحكم.</li>
     <li>إذا انقطع النت شوي اللعبة ترجعك للغرفة لحالها، لا تطلع.</li>
@@ -506,7 +503,7 @@ const KIT_SVG={
 };
 const PICK_NAMES={rifle:'رشاش',shotgun:'شوزن',ammo:'ذخيرة',health:'إسعاف'};
 const MAX_ITEMS=5, SHIELD_MS=2200, RELOAD_MS=1300, PICK_AIM_MS=900, PICK_RESPAWN_MS=25000;
-const GAME_VER='3';
+const GAME_VER='4';
 const PEER_PREFIX='leyzer-albait-v1-';
 const DUCK_DRAIN=100/6000, DUCK_FILL=100/9000, HEAD_MULT=1.6;
 
@@ -554,7 +551,7 @@ const S={
   myId:null, isHost:false, peer:null, conns:[], conn:null, code:null,
   players:[], scores:{}, hpMap:{}, coverMap:{}, matchId:null, endAt:0,
   hp:100, dead:false, invulnUntil:0, inv:{}, cur:'pistol', reloading:false, lastShot:0, zoom:1,
-  firingHeld:false, pickups:[], solo:null, deathTimer:null,
+  firingHeld:false, pickups:[], walls:[], duckSrc:null, solo:null, deathTimer:null,
   items:{health:0,ammo:0}, duck:false, duckE:100,
   outbox:[], reconnecting:false, reconnStart:0, lastHeard:0, dropTimers:{}, overSent:false
 };
@@ -729,7 +726,6 @@ async function initAI(){
   try{
     if(!window.tf)await loadScript(['https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js','https://unpkg.com/@tensorflow/tfjs@4.22.0/dist/tf.min.js']);
     if(!window.cocoSsd)await loadScript(['https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js','https://unpkg.com/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js']);
-    try{tf.env().set('WEBGL_DELETE_TEXTURE_THRESHOLD',0);tf.env().set('WEBGL_FORCE_F16_TEXTURES',true)}catch(e){}
     await tf.ready();
     AI.model=await cocoSsd.load({base:'lite_mobilenet_v2'});
     AI.status='ready';
@@ -738,7 +734,7 @@ async function initAI(){
 }
 async function detectLoop(){
   const v=$('#cam');
-  if(AI.model&&CFG.ai&&S.playing&&S.mode==='online'&&!S.dead&&v.readyState>=2&&v.videoWidth){
+  if(AI.model&&CFG.ai&&S.playing&&S.mode==='online'&&!S.dead&&!S.duck&&!document.hidden&&v.readyState>=2&&v.videoWidth){
     const vw=v.videoWidth,vh=v.videoHeight;AI.vw=vw;AI.vh=vh;
     try{
       AI.flip=!AI.flip;
@@ -757,7 +753,7 @@ async function detectLoop(){
       }
       AI.n++;
     }catch(e){}
-    setTimeout(detectLoop,document.hidden?800:90);
+    setTimeout(detectLoop,140);
   }else setTimeout(detectLoop,300);
 }
 function persons(){
@@ -867,7 +863,7 @@ const beams=[],dnums=[];
 function dmgNum(v,hs,blocked){if(!CFG.dnum)return;dnums.push({v,hs,blocked,t:now(),x:innerWidth/2+(Math.random()*70-35),y:innerHeight/2-40-Math.random()*20,dx:(Math.random()*2-1)*30})}
 function fire(){
   if(!S.playing||S.frozen||S.dead||S.reloading)return false;
-  if(S.duck){if(now()-S.lastShot>600){toast('اطلع من ورا الجدار عشان تطلق');S.lastShot=now()}return false}
+  if(S.duck){if(now()-S.lastShot>600){toast(S.duckSrc==='wall'?'لف الجوال عن الجدار عشان تطلق':'اطلع من ورا الجدار عشان تطلق');S.lastShot=now()}return false}
   const w=curW(),st=S.inv[S.cur],t=now();
   if(t-S.lastShot<w.gap)return false;
   if(st.mag<=0){sfx.empty();S.lastShot=t;if(CFG.autoRl)reload();return false}
@@ -901,18 +897,59 @@ function fireUp(e){if(e)e.preventDefault();S.firingHeld=false;$('#bFire').classL
 function setZoom(z){S.zoom=z;$('#cam').style.transform=`scale(${z})`;$('#game').classList.toggle('zoomed',z>1);$('#bAim').classList.toggle('aimon',z>1)}
 
 /* ================= cover wall (duck) ================= */
-function setDuck(on){
+let duckTimer=null,duckSince=0,duckE0=100,lastDuckEH=-1;
+function setDuck(on,src){
   if(on===S.duck)return;
   if(on&&(!S.playing||S.dead||S.frozen))return;
-  if(on&&S.duckE<20){toast('الجدار يتعبى… انتظر شوي');return}
-  S.duck=on;$('#game').classList.toggle('ducked',on);$('#bDuck').classList.toggle('on',on);
-  if(on){setZoom(1);fireUp();sfx.duck()}
+  if(on&&S.duckE<20){if(src!=='wall')toast('الجدار يتعبى… انتظر شوي');return}
+  S.duck=on;S.duckSrc=on?(src||'btn'):null;
+  const g=$('#game');g.classList.toggle('ducked',on&&S.duckSrc==='btn');g.classList.toggle('behind',on&&S.duckSrc==='wall');$('#bDuck').classList.toggle('on',on);
+  clearTimeout(duckTimer);
+  if(on){
+    setZoom(1);fireUp();sfx.duck();duckSince=Date.now();duckE0=S.duckE;
+    // a real clock, so the wall always ends even if the phone skips frames
+    duckTimer=setTimeout(()=>{if(S.duck){S.duckE=0;setDuck(false);toast('خلصت طاقة الجدار!')}},duckE0/DUCK_DRAIN+100);
+  }else if(duckSince){S.duckE=Math.max(0,duckE0-(Date.now()-duckSince)*DUCK_DRAIN);duckSince=0}
   if(S.mode==='online')emit({t:'cover',id:S.myId,on});
 }
 function updateDuck(dt){
-  if(S.duck){S.duckE-=dt*DUCK_DRAIN;if(S.duckE<=0){S.duckE=0;setDuck(false);toast('خلصت طاقة الجدار!')}}
+  if(S.duck){S.duckE=Math.max(0,duckE0-(Date.now()-duckSince)*DUCK_DRAIN);if(S.duckE<=0){setDuck(false);toast('خلصت طاقة الجدار!')}}
   else S.duckE=Math.min(100,S.duckE+dt*DUCK_FILL);
-  $('#duckE').style.height=S.duckE+'%';
+  const h=Math.round(S.duckE);if(h!==lastDuckEH){lastDuckEH=h;$('#duckE').style.height=h+'%'}
+  // fixed walls in the room: point the phone at one and you are behind it
+  if(S.playing&&OR.has&&S.walls.length&&!S.dead&&!S.frozen){
+    const inW=wallInFront();
+    if(inW&&!S.duck&&S.duckE>=20)setDuck(true,'wall');
+    else if(!inW&&S.duck&&S.duckSrc==='wall')setDuck(false);
+  }else if(S.duck&&S.duckSrc==='wall')setDuck(false);
+}
+/* ---- fixed walls placed around the room (like the weapons on the floor) ---- */
+const WALL_HALF=20,WALL_LOW=-44,WALL_TOP=-14;
+function spawnWalls(){
+  S.walls=[];
+  const base=OR.has?OR.yaw:0;
+  // between the weapons on the floor, low enough that aiming at a person never hides you by mistake
+  [base+82,base+146,base-86].forEach(y=>S.walls.push({yaw:wrap180(y)}));
+}
+function wallInFront(){
+  for(const w of S.walls){if(Math.abs(wrap180(OR.yaw-w.yaw))<=WALL_HALF&&OR.pitch>=WALL_LOW&&OR.pitch<=WALL_TOP+4)return w}
+  return null;
+}
+function drawRoomWalls(){
+  if(!OR.has||!S.walls.length)return;
+  const W=innerWidth,H=innerHeight;
+  for(const w of S.walls){
+    const a=worldToScreen(w.yaw-WALL_HALF,WALL_TOP),b=worldToScreen(w.yaw+WALL_HALF,WALL_LOW);
+    if(b.x<-20||a.x>W+20||a.y>H+20||b.y<-20){edgeArrow(worldToScreen(w.yaw,(WALL_TOP+WALL_LOW)/2),'#c9c5bd');continue}
+    cx2.save();cx2.globalAlpha=S.duckE<20&&!S.duck?.45:.95;
+    cx2.fillStyle=brickPattern();cx2.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);
+    cx2.fillStyle='#a9a59e';cx2.fillRect(a.x-6,a.y-10,b.x-a.x+12,12);
+    cx2.fillStyle='rgba(0,0,0,.25)';cx2.fillRect(a.x,b.y-14,b.x-a.x,14);
+    cx2.globalAlpha=1;cx2.font='900 18px system-ui';cx2.textAlign='center';cx2.lineWidth=4;cx2.strokeStyle='rgba(0,0,0,.75)';cx2.fillStyle='#fff';
+    const tx=(a.x+b.x)/2,ty=a.y-22,lbl=S.duckE<20&&!S.duck?'🧱 الجدار يتعبى…':'🧱 جدار: وجّه الجوال عليه وتتخبى';
+    cx2.strokeText(lbl,tx,ty);cx2.fillText(lbl,tx,ty);
+    cx2.restore();
+  }
 }
 
 /* ================= items you carry (first aid / ammo) ================= */
@@ -1040,7 +1077,7 @@ function endSolo(){
 
 /* ================= drawing ================= */
 const fx=$('#fx'),cx2=fx.getContext('2d');let DPR=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);fx.width=innerWidth*DPR;fx.height=innerHeight*DPR}
+function resize(){DPR=1;fx.width=innerWidth*DPR;fx.height=innerHeight*DPR}
 addEventListener('resize',resize);resize();
 const iconCache={};
 function iconImg(type){
@@ -1111,6 +1148,7 @@ function draw(){
     }
   }
   if(S.playing){
+    drawRoomWalls();
     for(const p of S.pickups){
       if(!p.alive)continue;const s=pickupScreen(p),col=PCOL[p.type],sc=Math.sqrt(S.zoom);
       if(s.x>-90&&s.x<W+90&&s.y>-90&&s.y<H+90){
@@ -1173,6 +1211,7 @@ function frame(){
     if(S.mode==='solo'&&S.solo)updateSolo(dt);
     if(S.mode==='online')updateMatchTimer();
     if(t-lastVoiceCheck>600){lastVoiceCheck=t;voiceCheck()}
+    const bd=$('#bDuck'),want=OR.has?'none':'';if(bd.style.display!==want){bd.style.display=want;if(OR.has&&S.duck&&S.duckSrc==='btn')setDuck(false)}
     $('#shield').classList.toggle('on',t<S.invulnUntil&&!S.dead);
   }
   draw();
@@ -1207,7 +1246,7 @@ function applyCfg(){
 function startGame(mode,opt){
   opt=opt||{};
   S.mode=mode;S.playing=true;S.dead=false;S.hp=mode==='online'?MS.hp:100;S.invulnUntil=0;S.lastShot=0;S.overSent=false;
-  S.items={health:0,ammo:0};S.duck=false;S.duckE=100;$('#game').classList.remove('ducked');$('#bDuck').classList.remove('on');S.coverMap={};
+  S.items={health:0,ammo:0};S.duck=false;S.duckSrc=null;S.duckE=100;clearTimeout(duckTimer);duckSince=0;$('#game').classList.remove('ducked','behind');$('#bDuck').classList.remove('on');S.coverMap={};
   clearTimeout(S.deathTimer);$('#dead').classList.remove('on');closeAsk(false);askType=null;
   setZoom(1);resetInventory();fireUp();renderItems();
   $('#meName').textContent=mode==='solo'?'تدريب':S.name;
@@ -1215,7 +1254,7 @@ function startGame(mode,opt){
   S.endAt=mode==='online'&&opt.remaining>0?now()+opt.remaining:0;
   $('#timer').style.display=(mode==='solo'||S.endAt)?'block':'none';
   if(mode==='solo'){soloStart();renderSoloScore()}else{S.solo=null;renderHP()}
-  spawnPickups();renderChips();applyCfg();
+  spawnPickups();spawnWalls();renderChips();applyCfg();
   screenOn('game');startCamera();keepAwake(true);initAI();lastVoiceCheck=now()+4000;
   setTimeout(()=>{if(S.playing)aiBadge()},2000);
   if(opt.countdown===false){S.frozen=false;$('#count').classList.remove('on');return}
