@@ -191,7 +191,8 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
 #ask .row button{font-size:17px;font-weight:900;padding:14px 6px;border-radius:14px}
 #ask .bar{height:4px;background:#ffb43a;border-radius:2px;transform-origin:right;animation:askbar 8s linear forwards}
 @keyframes askbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-#dead{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(60,0,0,.6);text-align:center;z-index:5}
+#dead{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(60,0,0,.45);text-align:center;z-index:5;pointer-events:none}
+.hud .top{position:relative;z-index:6}
 #dead.on{display:flex}
 #dead h2{font-size:40px;font-weight:900}
 #dead p{font-size:20px}
@@ -323,7 +324,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
   <div class="wrap">
     <h1>ليزر البيت</h1>
     <div class="sub">حرب بكاميرا الجوال مع خويك 🔫</div>
-    <div class="hint" id="verLine" style="margin-top:-6px;font-size:12px;opacity:.8">نسخة 4 · لازم أنت وخويك تكونون على نفس النسخة</div>
+    <div class="hint" id="verLine" style="margin-top:-6px;font-size:12px;opacity:.8">نسخة 5 · لازم أنت وخويك تكونون على نفس النسخة</div>
     <button class="btn green" id="bUpdate" style="display:none">⬇️ فيه نسخة جديدة، اضغط عشان تحدّث</button>
     <div class="card">
       <label class="lb">اسمك في اللعبة</label>
@@ -456,7 +457,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
     <li>واحد يضغط <b>سوّ غرفة</b> ويعطي خويه الرقم، والثاني يكتبه ويضغط <b>ادخل</b>. لازم الاثنين فاتحين نفس الرابط وعندهم نت.</li>
     <li>وافق على الكاميرا والحركة لما يسألك الجوال.</li>
     <li>وجّه الدائرة على خويك واضغط <b>أطلق</b>. إذا صارت حمرا الطلقة تنحسب. وإذا كانت على راسه تصير <b>ضربة راس</b> وتنقص أكثر 🎯</li>
-    <li><b>الجدران:</b> فيه جدران طوب ثابتة بأماكن بالغرفة. وجّه الجوال على الجدار وتصير وراه، وأي طلقة تجيك تنصد، وخويك يشوف جدار فوقك. ما تقدر تطلق وأنت وراه، والجدار له طاقة 6 ثواني وترجع تتعبى. (إذا جوالك ما فيه حساس حركة يطلع لك زر <b>دنّق</b> بداله)</li>
+    <li><b>دنّق:</b> اضغط زر <b>دنّق</b> ويطلع جدار قدامك، وأي طلقة تجيك تنصد، وخويك يشوفك جدار طوب بكاميرته. ما تقدر تطلق وأنت مدنّق، والجدار له طاقة 6 ثواني وترجع تتعبى.</li>
     <li>دوّر بالكاميرا في البيت: بتلقى على الأرض <b>رشاش</b> و<b>شوزن</b> و<b>ذخيرة</b> و<b>إسعاف</b>. وجّه الدائرة عليه ثانية أو اضغط عليه. الإسعاف والذخيرة يسألك: تستخدمه الحين أو تخليه معك، واللي معك يطلع زره فوق مع العدد.</li>
     <li>لما تضرب أحد يطلع رقم الضرر، والأصفر يعني ضربة راس. وتقدر تشغّل <b>ذخيرة لانهائية</b> من الإعدادات ← التحكم.</li>
     <li>إذا انقطع النت شوي اللعبة ترجعك للغرفة لحالها، لا تطلع.</li>
@@ -503,7 +504,7 @@ const KIT_SVG={
 };
 const PICK_NAMES={rifle:'رشاش',shotgun:'شوزن',ammo:'ذخيرة',health:'إسعاف'};
 const MAX_ITEMS=5, SHIELD_MS=2200, RELOAD_MS=1300, PICK_AIM_MS=900, PICK_RESPAWN_MS=25000;
-const GAME_VER='4';
+const GAME_VER='5';
 const PEER_PREFIX='leyzer-albait-v1-';
 const DUCK_DRAIN=100/6000, DUCK_FILL=100/9000, HEAD_MULT=1.6;
 
@@ -613,12 +614,14 @@ function musicTick(){
 /* ================= spoken alerts ================= */
 let voiceUnlocked=false,lastVoiceCheck=0;const saidAt={};
 function voiceUnlock(){try{if(voiceUnlocked||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ar-SA';speechSynthesis.speak(u);voiceUnlocked=true}catch(e){}}
-function arVoice(){try{const vs=speechSynthesis.getVoices();return vs.find(v=>/^ar[-_]SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}catch(e){return null}}
+let arV,lastSaid='';function arVoice(){if(arV!==undefined)return arV;try{const vs=speechSynthesis.getVoices();if(!vs.length)return null;arV=vs.find(v=>/^ar[-_]SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}catch(e){arV=null}return arV}
 function say(key,text,cd,show){
   const t=now();if(saidAt[key]&&t-saidAt[key]<(cd||0))return;saidAt[key]=t;
   if(show)toast(show);
   if(!CFG.voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
-  try{const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';const v=arVoice();if(v)u.voice=v;u.rate=1.05;u.volume=Math.max(.3,CFG.vol/100);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+  if(speechSynthesis.speaking||speechSynthesis.pending)return;
+  lastSaid=text;
+  setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';const v=arVoice();if(v)u.voice=v;u.rate=1.05;u.volume=Math.max(.3,CFG.vol/100);speechSynthesis.speak(u)}catch(e){}},0);
 }
 function voiceCheck(){
   if(!S.playing||S.dead||S.frozen)return;
@@ -663,8 +666,49 @@ async function startCamera2(){
   }
   v.srcObject=stream;v.setAttribute('playsinline','');v.muted=true;
   try{await v.play()}catch(e){}
+  watchCamFrames();
   $('#camerr').classList.remove('on');
   return true;
+}
+/* ---- watchdog: if anything on the phone stops, start it again ---- */
+let camLastT=-1,camStill=0,camFix=0,camFrames=0,camRVFC=false;
+function watchCamFrames(){
+  const v=$('#cam');if(!v.requestVideoFrameCallback||camRVFC)return;camRVFC=true;
+  const cb=()=>{camFrames++;v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb);
+}
+function watchdog(){
+  if(document.hidden)return;
+  // the drawing loop stopped (iPhone sometimes stops it): start it again
+  if(now()-lastF>1500){frameReq=0;requestAnimationFrame(frame);diag('loop','')}
+  deadTick();
+  if(S.duck&&duckSince&&Date.now()-duckSince>7000)setDuck(false);
+  // the camera picture stopped moving: play it again, then restart the camera
+  const v=$('#cam');
+  if(S.playing&&$('#game').classList.contains('on')&&v.srcObject){
+    if(v.paused)v.play().catch(()=>{});
+    if(camRVFC){
+      if(camFrames===camLastT){camStill++;
+        if(camStill===2)v.play().catch(()=>{});
+        if(camStill>=5&&now()-camFix>10000){camFix=now();camStill=0;diag('cam','');try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;startCamera().then(watchCamFrames)}
+      }else camStill=0;
+      camLastT=camFrames;
+    }
+  }else{camStill=0;camLastT=-1}
+  heartbeat();
+}
+const DIAG={};
+function diag(k,v){DIAG[k]=(DIAG[k]||0)+1;if(v)DIAG.msg=v}
+function heartbeat(){
+  if(!S.playing){try{localStorage.removeItem('lb_hb')}catch(e){}return}
+  const st=S.dead?'dead':S.duck?'duck':S.zoom>1?'aim':'play';
+  try{localStorage.setItem('lb_hb',JSON.stringify({t:Date.now(),st,say:lastSaid,err:DIAG.msg||''}))}catch(e){}
+}
+function showLastFreeze(){
+  let hb=null;try{hb=JSON.parse(localStorage.getItem('lb_hb')||'null')}catch(e){}
+  try{localStorage.removeItem('lb_hb')}catch(e){}
+  if(!hb||Date.now()-hb.t>15*60000)return;
+  const where={dead:'وأنت ميت',duck:'وأنت مدنّق',aim:'وأنت تصوّب',play:'وأنت تلعب'}[hb.st]||'';
+  const el=$('#menuErr');if(el&&!el.textContent)el.textContent='آخر مرة اللعبة انقفلت '+where+(hb.say?' بعد صوت «'+hb.say+'»':'')+(hb.err?' ('+hb.err+')':'')+'. صوّر هذا وأرسله لي.';
 }
 function camError(t){$('#camerrTxt').textContent=t;$('#camerr').classList.add('on')}
 async function keepAwake(on){
@@ -929,7 +973,7 @@ function spawnWalls(){
   S.walls=[];
   const base=OR.has?OR.yaw:0;
   // between the weapons on the floor, low enough that aiming at a person never hides you by mistake
-  [base+82,base+146,base-86].forEach(y=>S.walls.push({yaw:wrap180(y)}));
+  // v5: no fixed walls in the room, the دنّق button makes the wall
 }
 function wallInFront(){
   for(const w of S.walls){if(Math.abs(wrap180(OR.yaw-w.yaw))<=WALL_HALF&&OR.pitch>=WALL_LOW&&OR.pitch<=WALL_TOP+4)return w}
@@ -1108,8 +1152,8 @@ function brickPattern(){
 function drawWall(ax,ay,bx,by){
   const w=bx-ax,h=by-ay,x0=ax-w*.18,x1=bx+w*.18,top=ay-h*.04,bot=by+h*.02;
   cx2.save();
-  cx2.shadowColor='rgba(0,0,0,.55)';cx2.shadowBlur=18;
-  cx2.fillStyle=brickPattern();cx2.fillRect(x0,top,x1-x0,bot-top);cx2.shadowBlur=0;
+  cx2.fillStyle='rgba(0,0,0,.35)';cx2.fillRect(x0+6,top+8,x1-x0,bot-top);
+  cx2.fillStyle=brickPattern();cx2.fillRect(x0,top,x1-x0,bot-top);
   const gr=cx2.createLinearGradient(0,top,0,bot);gr.addColorStop(0,'rgba(255,255,255,.18)');gr.addColorStop(.1,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.35)');
   cx2.fillStyle=gr;cx2.fillRect(x0,top,x1-x0,bot-top);
   cx2.fillStyle='#a9a59e';cx2.fillRect(x0-6,top-8,x1-x0+12,12);
@@ -1138,13 +1182,15 @@ function draw(){
     const b=personAtCenter(tol);onT=!!b;onHead=!!(b&&b.head);
     const others=S.players.filter(p=>p.id!==S.myId&&!p.off);
     if(others.some(p=>S.coverMap[p.id])){
+      let drew=false;
       for(const p of persons()){
         const id=others.length===1?others[0].id:pickTarget({p});
         if(!S.coverMap[id])continue;
         const[x,y,w,h]=p.bbox,[ax,ay]=vidToScreen(x,y-h*.1),[bx,by]=vidToScreen(x+w,y+h);
-        drawWall(ax,ay,bx,by);
+        drawWall(ax,ay,bx,by);drew=true;
         if(b&&b.p===p)coverAim=true;
       }
+      if(!drew){const W=innerWidth,H=innerHeight;drawWall(W*.32,H*.3,W*.68,H*.72)}
     }
   }
   if(S.playing){
@@ -1156,7 +1202,7 @@ function draw(){
         cx2.save();
         cx2.globalAlpha=.45;cx2.fillStyle='#000';cx2.beginPath();cx2.ellipse(s.x,s.y+28*sc,50*sc,12*sc,0,0,Math.PI*2);cx2.fill();
         cx2.globalAlpha=.5;cx2.strokeStyle=col;cx2.lineWidth=3;cx2.beginPath();cx2.ellipse(s.x,s.y+28*sc,(46+Math.sin(t/200)*4)*sc,12*sc,0,0,Math.PI*2);cx2.stroke();
-        cx2.globalAlpha=1;cx2.shadowColor=col;cx2.shadowBlur=14;drawIcon(p.type,s.x,s.y-6*sc+bob,.85*sc);cx2.shadowBlur=0;
+        cx2.globalAlpha=1;drawIcon(p.type,s.x,s.y-6*sc+bob,.85*sc);
         cx2.font='bold 15px system-ui';cx2.textAlign='center';cx2.fillStyle='#fff';cx2.strokeStyle='rgba(0,0,0,.75)';cx2.lineWidth=4;
         cx2.strokeText(PICK_NAMES[p.type],s.x,s.y+58*sc);cx2.fillText(PICK_NAMES[p.type],s.x,s.y+58*sc);
         if(p.aim>0){cx2.strokeStyle=col;cx2.lineWidth=6;cx2.beginPath();cx2.arc(W/2,H/2,30,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,p.aim/PICK_AIM_MS));cx2.stroke()}
@@ -1204,19 +1250,24 @@ function draw(){
   if(S.mode==='online'&&S.playing){const cov=S.players.filter(p=>p.id!==S.myId&&S.coverMap[p.id]);const cn=$('#coverNote');cn.style.display=cov.length?'block':'none';if(cov.length)cn.textContent='🧱 '+cov.map(p=>p.name).join('، ')+' ورا الجدار';}
 }
 let lastF=now(),fpsN=0,fpsT=now();
+let frameReq=0,frameErr='';
 function frame(){
+  cancelAnimationFrame(frameReq);frameReq=requestAnimationFrame(frame);
+  try{frameBody()}catch(e){frameErr=String(e&&e.message||e).slice(0,80);try{diag('err',frameErr)}catch(_){}}
+}
+function frameBody(){
   const t=now(),dt=Math.min(100,t-lastF);lastF=t;
+  deadTick();
   if(S.playing){
     updatePickups(dt);updateDuck(dt);
     if(S.mode==='solo'&&S.solo)updateSolo(dt);
     if(S.mode==='online')updateMatchTimer();
     if(t-lastVoiceCheck>600){lastVoiceCheck=t;voiceCheck()}
-    const bd=$('#bDuck'),want=OR.has?'none':'';if(bd.style.display!==want){bd.style.display=want;if(OR.has&&S.duck&&S.duckSrc==='btn')setDuck(false)}
+    const bd=$('#bDuck');if(bd.style.display)bd.style.display='';
     $('#shield').classList.toggle('on',t<S.invulnUntil&&!S.dead);
   }
   draw();
   fpsN++;if(t-fpsT>1000){const f=$('#fps');if(CFG.fps){f.style.display='block';f.textContent=`FPS ${fpsN} · AI ${AI.n}/s`}else f.style.display='none';fpsN=0;AI.n=0;fpsT=t}
-  requestAnimationFrame(frame);
 }
 
 /* ================= HUD ================= */
@@ -1285,13 +1336,20 @@ function die(by,hs){
   S.dead=true;fireUp();setZoom(1);setDuck(false);
   emit({t:'dead',id:S.myId,by,hs:!!hs});
   $('#deadBy').textContent='ضربك '+pname(by)+(hs?' بضربة راس 🎯':'');$('#dead').classList.add('on');
-  const ms=MS.resp*1000;let n=Math.ceil(ms/1000);$('#deadCd').textContent=n;
-  const iv=setInterval(()=>{n--;$('#deadCd').textContent=Math.max(n,0);if(n<=0)clearInterval(iv)},1000);
-  S.deathTimer=setTimeout(()=>{
-    clearInterval(iv);if(!S.playing)return;
-    S.dead=false;S.hp=MS.hp;S.invulnUntil=now()+SHIELD_MS;resetInventory();renderHP();
-    $('#dead').classList.remove('on');emit({t:'hp',id:S.myId,hp:S.hp});toast('رجعت! 🛡️');
-  },ms);
+  const ms=MS.resp*1000;S.respawnAt=Date.now()+ms;$('#deadCd').textContent=Math.ceil(ms/1000);
+  clearTimeout(S.deathTimer);S.deathTimer=setTimeout(respawn,ms);
+}
+function respawn(){
+  clearTimeout(S.deathTimer);S.respawnAt=0;
+  if(!S.playing||!S.dead){$('#dead').classList.remove('on');return}
+  S.dead=false;S.hp=MS.hp;S.invulnUntil=now()+SHIELD_MS;resetInventory();renderHP();
+  $('#dead').classList.remove('on');emit({t:'hp',id:S.myId,hp:S.hp});toast('رجعت! 🛡️');
+}
+function deadTick(){
+  if(!S.dead||!S.respawnAt)return;
+  const left=S.respawnAt-Date.now(),n=String(Math.max(0,Math.ceil(left/1000)));
+  const el=$('#deadCd');if(el.textContent!==n)el.textContent=n;
+  if(left<-400)respawn();
 }
 function showOver(winner,scores){
   S.playing=false;fireUp();setDuck(false);keepAwake(false);clearTimeout(S.deathTimer);$('#dead').classList.remove('on');closeAsk(true);
@@ -1636,6 +1694,7 @@ function init(){
   addEventListener('pagehide',()=>{hostSave()});
   applyCfg();renderItems();
   requestAnimationFrame(frame);
+  setInterval(watchdog,1000);showLastFreeze();
   checkUpdate();
   checkResume();
 }
