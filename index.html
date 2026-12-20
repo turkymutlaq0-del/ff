@@ -102,7 +102,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
 #hitmk::before,#hitmk::after{content:"";position:absolute;background:#ff3b3b;box-shadow:0 0 8px #ff3b3b}
 #hitmk::before{left:21px;top:0;width:4px;height:46px}
 #hitmk::after{top:21px;left:0;height:4px;width:46px}
-#gunwrap{position:absolute;right:-2vw;bottom:-2vh;width:min(76vw,430px);pointer-events:none;transform-origin:100% 100%;transition:transform .25s}
+#gunwrap{position:absolute;right:-2vw;bottom:-2vh;width:min(76vw,430px);pointer-events:none;transform-origin:100% 100%;transition:transform .25s;will-change:transform;-webkit-transform:translateZ(0)}
 #gunwrap.recoil{animation:rc .12s ease-out}
 #gunwrap.recoil-big{animation:rc2 .24s ease-out}
 #gunwrap.reloading{animation:rl .9s ease-in-out}
@@ -112,7 +112,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
 @keyframes rc2{0%{transform:translate(0,0)}30%{transform:translate(26px,40px) rotate(5deg)}100%{transform:translate(0,0)}}
 @keyframes rl{0%,100%{transform:translate(0,0)}40%,70%{transform:translate(30px,140px) rotate(14deg)}}
 @keyframes sw{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,260px) rotate(10deg)}}
-#gunwrap svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 12px 14px rgba(0,0,0,.65))}
+#gunwrap svg{width:100%;height:auto;display:block;overflow:visible}
 .gun{display:none}
 .gun.on{display:block}
 .mflash{opacity:0}
@@ -324,7 +324,7 @@ label.lb{display:block;font-size:14px;color:#e8c890;margin-bottom:6px}
   <div class="wrap">
     <h1>ليزر البيت</h1>
     <div class="sub">حرب بكاميرا الجوال مع خويك 🔫</div>
-    <div class="hint" id="verLine" style="margin-top:-6px;font-size:12px;opacity:.8">نسخة 5 · لازم أنت وخويك تكونون على نفس النسخة</div>
+    <div class="hint" id="verLine" style="margin-top:-6px;font-size:12px;opacity:.8">نسخة 6 · لازم أنت وخويك تكونون على نفس النسخة</div>
     <button class="btn green" id="bUpdate" style="display:none">⬇️ فيه نسخة جديدة، اضغط عشان تحدّث</button>
     <div class="card">
       <label class="lb">اسمك في اللعبة</label>
@@ -504,7 +504,7 @@ const KIT_SVG={
 };
 const PICK_NAMES={rifle:'رشاش',shotgun:'شوزن',ammo:'ذخيرة',health:'إسعاف'};
 const MAX_ITEMS=5, SHIELD_MS=2200, RELOAD_MS=1300, PICK_AIM_MS=900, PICK_RESPAWN_MS=25000;
-const GAME_VER='5';
+const GAME_VER='6';
 const PEER_PREFIX='leyzer-albait-v1-';
 const DUCK_DRAIN=100/6000, DUCK_FILL=100/9000, HEAD_MULT=1.6;
 
@@ -686,13 +686,7 @@ function watchdog(){
   const v=$('#cam');
   if(S.playing&&$('#game').classList.contains('on')&&v.srcObject){
     if(v.paused)v.play().catch(()=>{});
-    if(camRVFC){
-      if(camFrames===camLastT){camStill++;
-        if(camStill===2)v.play().catch(()=>{});
-        if(camStill>=5&&now()-camFix>10000){camFix=now();camStill=0;diag('cam','');try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;startCamera().then(watchCamFrames)}
-      }else camStill=0;
-      camLastT=camFrames;
-    }
+
   }else{camStill=0;camLastT=-1}
   heartbeat();
 }
@@ -797,7 +791,7 @@ async function detectLoop(){
       }
       AI.n++;
     }catch(e){}
-    setTimeout(detectLoop,140);
+    setTimeout(detectLoop,lastFps&&lastFps<30?380:200);
   }else setTimeout(detectLoop,300);
 }
 function persons(){
@@ -1129,6 +1123,7 @@ function iconImg(type){
     const i=new Image();let svg;
     if(KIT_SVG[type])svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">${KIT_SVG[type]}</svg>`;
     else{const defs=$('#gundefs').innerHTML;svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${WEAPONS[type].vb}"><defs>${defs}</defs><use href="#art_${type}" xlink:href="#art_${type}"/></svg>`}
+    i.onload=()=>{try{const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*(i.naturalHeight||1)/(i.naturalWidth||1))||200;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.complete=true;c.naturalWidth=c.width;iconCache[type]=c}catch(e){}};
     i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);iconCache[type]=i;
   }
   return iconCache[type];
@@ -1249,7 +1244,7 @@ function draw(){
   const xh=$('#xhair');xh.classList.toggle('blk',coverAim);xh.classList.toggle('on',(onT&&!coverAim)||onPick);xh.classList.toggle('head',onHead&&!coverAim);
   if(S.mode==='online'&&S.playing){const cov=S.players.filter(p=>p.id!==S.myId&&S.coverMap[p.id]);const cn=$('#coverNote');cn.style.display=cov.length?'block':'none';if(cov.length)cn.textContent='🧱 '+cov.map(p=>p.name).join('، ')+' ورا الجدار';}
 }
-let lastF=now(),fpsN=0,fpsT=now();
+let lastF=now(),fpsN=0,fpsT=now(),lastFps=0;
 let frameReq=0,frameErr='';
 function frame(){
   cancelAnimationFrame(frameReq);frameReq=requestAnimationFrame(frame);
@@ -1267,7 +1262,7 @@ function frameBody(){
     $('#shield').classList.toggle('on',t<S.invulnUntil&&!S.dead);
   }
   draw();
-  fpsN++;if(t-fpsT>1000){const f=$('#fps');if(CFG.fps){f.style.display='block';f.textContent=`FPS ${fpsN} · AI ${AI.n}/s`}else f.style.display='none';fpsN=0;AI.n=0;fpsT=t}
+  fpsN++;if(t-fpsT>1000){const f=$('#fps');if(CFG.fps){f.style.display='block';f.textContent=`FPS ${fpsN} · AI ${AI.n}/s`}else f.style.display='none';lastFps=fpsN;fpsN=0;AI.n=0;fpsT=t}
 }
 
 /* ================= HUD ================= */
@@ -1375,7 +1370,7 @@ function broadcast(msg){for(const c of S.conns)if(c.open&&c.pid)try{c.send(msg)}
 const QUEUE_TYPES=['hit','hp','dead','cover'];
 function emit(msg){
   msg.from=S.myId;
-  if(S.isHost){handleEvent(msg);broadcast(msg);hostSave()}
+  if(S.isHost){handleEvent(msg);broadcast(msg)}
   else if(S.conn&&S.conn.open&&!S.reconnecting){try{S.conn.send(msg)}catch(e){queueMsg(msg)}}
   else queueMsg(msg);
 }
@@ -1497,7 +1492,7 @@ function onHostData(conn,m){
   }
   if(!conn.pid)return;
   if(m.t==='bye'){const p=S.players.find(x=>x.id===conn.pid);conn.replaced=true;S.conns=S.conns.filter(c=>c!==conn);if(p)emit({t:'left',id:p.id,name:p.name});return}
-  if(['hit','hp','dead','cover'].includes(m.t)){const c=Object.assign({},m,{from:conn.pid});handleEvent(c);broadcast(c);hostSave()}
+  if(['hit','hp','dead','cover'].includes(m.t)){const c=Object.assign({},m,{from:conn.pid});handleEvent(c);broadcast(c)}
   else if(m.t==='blocked'){const c=Object.assign({},m,{from:conn.pid});handleEvent(c);broadcast(c)}
 }
 function hostConnGone(conn){
@@ -1524,7 +1519,7 @@ function connectToHost(code,cb){
   peer.on('error',err=>{if(!done)fail(err)}); // after joining, connection-server errors don't matter
   peer.on('open',()=>{
     if(done)return;
-    const conn=peer.connect(PEER_PREFIX+code,{reliable:true});
+    const conn=peer.connect(PEER_PREFIX+code,{reliable:true,serialization:'json'});
     conn.on('open',()=>{if(done||S.code!==code||S.isHost){try{conn.close()}catch(e){}if(!done){done=true;clearTimeout(tm)}return}done=true;clearTimeout(tm);attachGuestConn(conn);cb(true)});
     conn.on('error',e=>fail(e));
   });
